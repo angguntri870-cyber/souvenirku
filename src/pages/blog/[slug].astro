@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Badge from '../../components/Badge.astro';
 import { resolvePath } from '../../utils/navigation';
-import { getPostById, getAllPosts } from '../../utils/blog-db-mysql.ts';
+import { getPostById, getAllPosts } from '../../utils/blog-db.ts';
 import MarkdownIt from 'markdown-it';
 
 export async function getStaticPaths() {

@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pricing from '../components/Pricing.astro';
 import FAQ from '../components/FAQ.astro';
-import { getAllProducts } from '../utils/product-db-mysql.ts';
+import { readProducts as getAllProducts } from '../utils/product-db.ts';
 const products = await getAllProducts();
 ---
 
