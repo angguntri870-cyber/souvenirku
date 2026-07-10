@@ -111,9 +111,10 @@ import { resolvePath } from '../utils/navigation';
     updateIcons();
 
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-      if (button.dataset.themeBound === 'true') return;
-      button.dataset.themeBound = 'true';
-      button.addEventListener('click', toggleTheme);
+      const themeButton = button as HTMLElement;
+      if (themeButton.dataset.themeBound === 'true') return;
+      themeButton.dataset.themeBound = 'true';
+      themeButton.addEventListener('click', toggleTheme);
     });
   }
 
