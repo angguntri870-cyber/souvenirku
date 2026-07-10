@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import productsJson from '../data/products.json' assert { type: 'json' };
+import { writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +17,7 @@ export interface Product {
 const productsFile = resolve(dirname(fileURLToPath(import.meta.url)), '../data/products.json');
 
 export async function readProducts(): Promise<Product[]> {
-  const raw = await readFile(productsFile, 'utf8');
-  return JSON.parse(raw) as Product[];
+  return productsJson as Product[];
 }
 
 export async function writeProducts(products: Product[]): Promise<void> {
