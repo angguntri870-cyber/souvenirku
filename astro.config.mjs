@@ -12,6 +12,9 @@ export default defineConfig({
   base: '/',
   trailingSlash: 'always',
 
+  output: 'server',  // <-- Wajib ditambahkan agar Astro tahu ini butuh Server
+  adapter: vercel(), // <-- Vercel diletakkan sebagai adapter, bukan integration
+
   build: {
     inlineStylesheets: 'always'
   },
@@ -25,5 +28,5 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [mdx(), vercel()]
+  integrations: [mdx()] // <-- vercel() sudah dihapus dari sini
 });
