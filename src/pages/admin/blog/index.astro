@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getAllPosts } from '../../../utils/blog-db-mysql.ts';
+const posts = await getAllPosts();
+---
+
+<BaseLayout title="Admin Blog" description="Panel admin untuk mengelola artikel blog." hideNavbar>
+  <section class="min-h-screen bg-slate-950 py-10">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-8 xl:grid-cols-[280px_1fr]">
+        <aside class="rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-xl shadow-slate-950/40">
+          <div class="mb-8">
+            <p class="text-xs uppercase tracking-[0.35em] text-sky-400">Admin Blog</p>
+            <h2 class="mt-3 text-3xl font-bold text-white">Kelola Artikel</h2>
+            <p class="mt-3 text-sm text-slate-400">Tambahkan, edit, atau hapus artikel blog yang muncul di halaman Blog.</p>
+          </div>
+          <nav class="space-y-2">
+            <a href="#blog-form" class="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-slate-800">Form Artikel</a>
+            <a href="#blog-list" class="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-slate-800">Daftar Artikel</a>
+          </nav>
+        </aside>
+
+        <div class="space-y-8">
+          <div class="rounded-3xl border border-slate-800 bg-slate-900 p-8 shadow-xl shadow-slate-950/40">
+            <div class="mb-8">
+              <p class="text-sm uppercase tracking-[0.35em] text-sky-400">Admin Blog</p>
+              <h1 class="mt-3 text-4xl font-bold text-white">Kelola Artikel Blog</h1>
+              <p class="mt-3 text-slate-400">Gunakan form ini untuk membuat atau memperbarui artikel blog baru.</p>
+            </div>
+
+            <div class="grid gap-8">
+              <div id="blog-form" class="rounded-3xl border border-slate-800 bg-slate-950 p-8">
+                <h2 class="text-2xl font-semibold text-white mb-6">Form Artikel</h2>
+                <form class="space-y-5">
+                  <input type="hidden" id="post-id" />
+
+                  <label class="block text-sm font-medium text-slate-300">
+                    Judul Artikel
+                    <input id="title" type="text" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" required />
+                  </label>
+
+                  <label class="block text-sm font-medium text-slate-300">
+                    Slug Artikel
+                    <input id="slug" type="text" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="slug-artikel-kamu" required />
+                  </label>
+
+                  <label class="block text-sm font-medium text-slate-300">
+                    Deskripsi Singkat
+                    <textarea id="description" rows="3" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" required></textarea>
+                  </label>
+
+                  <label class="block text-sm font-medium text-slate-300">
+                    Konten (Markdown)
+                    <textarea id="content" rows="8" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" required></textarea>
+                  </label>
+
+                  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label class="block text-sm font-medium text-slate-300">
+                      Tanggal Terbit
+                      <input id="pubDate" type="date" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" />
+                    </label>
+
+                    <label class="block text-sm font-medium text-slate-300">
+                      Penulis
+                      <input id="author" type="text" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="Admin" />
+                    </label>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label class="block text-sm font-medium text-slate-300">
+                      Gambar Sampul (unggah dari desktop)
+                      <div id="image-dropzone" class="mt-3 rounded-2xl border-2 border-dashed border-slate-700 p-6 text-center cursor-pointer">
+                        <input id="imageFile" type="file" accept="image/*" class="hidden" />
+                        <div id="dropzone-content">
+                          <div class="text-sm text-slate-400">Klik atau seret gambar ke sini</div>
+                          <div class="mt-3 text-xs text-slate-500">JPG, PNG, WebP (Max 5MB)</div>
+                        </div>
+                      </div>
+                      <input id="image" type="text" readonly class="mt-3 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-slate-400 shadow-sm" placeholder="Hasil unggahan akan muncul di sini setelah upload" />
+                      <div class="mt-3">
+                        <img id="image-preview" src="" alt="Preview" class="hidden w-full max-w-lg max-h-96 rounded-2xl border border-slate-800 object-contain" />
+                      </div>
+                    </label>
+
+                    <label class="block text-sm font-medium text-slate-300">
+                      Tags (pisahkan koma)
+                      <input id="tags" type="text" class="mt-2 w-full rounded-3xl border border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="marketing, branding" />
+                    </label>
+                  </div>
+
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <button type="submit" class="inline-flex w-full items-center justify-center rounded-3xl bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-sky-400 sm:w-auto">Simpan Artikel</button>
+                    <button type="button" id="reset-button" class="inline-flex w-full items-center justify-center rounded-3xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 sm:w-auto">Bersihkan Form</button>
+                  </div>
+                  <p id="form-message" class="text-sm text-slate-400"></p>
+                </form>
+              </div>
+
+              <div id="blog-list" class="rounded-3xl border border-slate-800 bg-slate-950 p-8">
+                <h2 class="text-2xl font-semibold text-white mb-6">Daftar Artikel</h2>
+                <div class="overflow-x-auto rounded-3xl border border-slate-800 bg-slate-900 p-4">
+                  <table class="min-w-full text-left text-sm text-slate-300">
+                    <thead class="border-b border-slate-800 text-slate-400">
+                      <tr>
+                        <th class="px-4 py-3">Judul</th>
+                        <th class="px-4 py-3">Slug</th>
+                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="px-4 py-3">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="post-table-body" class="divide-y divide-slate-800"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    const apiBase = '/api/blog/';
+    const form = document.querySelector('form');
+    const formMessage = document.getElementById('form-message');
+    const tableBody = document.getElementById('post-table-body');
+    const resetButton = document.getElementById('reset-button');
+
+    const fields = {
+      id: document.getElementById('post-id'),
+      title: document.getElementById('title'),
+      slug: document.getElementById('slug'),
+      description: document.getElementById('description'),
+      content: document.getElementById('content'),
+      pubDate: document.getElementById('pubDate'),
+      author: document.getElementById('author'),
+      image: document.getElementById('image'),
+      imageFile: document.getElementById('imageFile'),
+      tags: document.getElementById('tags'),
+    };
+
+    const previewImg = document.getElementById('image-preview');
+
+    function resetForm() {
+      fields.id.value = '';
+      fields.title.value = '';
+      fields.slug.value = '';
+      fields.description.value = '';
+      fields.content.value = '';
+      fields.pubDate.value = '';
+      fields.author.value = '';
+      fields.image.value = '';
+      fields.tags.value = '';
+      formMessage.textContent = 'Form siap untuk menambah artikel baru.';
+      if (previewImg) {
+        previewImg.src = '';
+        previewImg.classList.add('hidden');
+      }
+    }
+
+    function showMessage(message, isError = false) {
+      formMessage.textContent = message;
+      formMessage.className = isError ? 'text-sm text-red-500' : 'text-sm text-emerald-400';
+    }
+
+    async function fetchPosts() {
+      const response = await fetch(apiBase);
+      const posts = await response.json();
+      renderPosts(posts);
+    }
+
+    function renderPosts(posts) {
+      tableBody.innerHTML = posts.length
+        ? posts.map(post => `
+            <tr>
+              <td class="px-4 py-3 text-slate-100">${post.title}</td>
+              <td class="px-4 py-3 text-slate-100">${post.id}</td>
+              <td class="px-4 py-3 text-slate-100">${new Date(post.pubDate).toLocaleDateString()}</td>
+              <td class="px-4 py-3">
+                <button data-action="edit" data-id="${post.id}" class="mr-2 rounded-full bg-sky-500 px-3 py-1 text-sm font-semibold text-white hover:bg-sky-400">Edit</button>
+                <button data-action="delete" data-id="${post.id}" class="rounded-full border border-red-500 px-3 py-1 text-sm font-semibold text-red-400 hover:bg-red-500/10">Hapus</button>
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td class="px-4 py-6 text-slate-500" colspan="4">Belum ada artikel.</td></tr>';
+    }
+
+    async function loadPost(id) {
+      const response = await fetch(`${apiBase}${id}/`);
+      if (!response.ok) {
+        showMessage('Gagal memuat artikel untuk diedit.', true);
+        return;
+      }
+      const post = await response.json();
+      fields.id.value = post.id;
+      fields.title.value = post.title;
+      fields.slug.value = post.id;
+      fields.description.value = post.description;
+      fields.content.value = post.content;
+      fields.pubDate.value = new Date(post.pubDate).toISOString().slice(0, 10);
+      fields.author.value = post.author;
+      fields.image.value = post.image;
+      fields.tags.value = post.tags.join(', ');
+      showMessage('Mode edit: tekan Simpan Artikel setelah selesai.');
+    }
+
+    async function deletePost(id) {
+      if (!confirm('Hapus artikel ini?')) return;
+      const response = await fetch(`${apiBase}${id}/`, { method: 'DELETE' });
+      if (!response.ok) {
+        showMessage('Gagal menghapus artikel.', true);
+        return;
+      }
+      await fetchPosts();
+      resetForm();
+      showMessage('Artikel berhasil dihapus.');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const imagePath = fields.image.value.trim() || '';
+
+      const payload = {
+        id: fields.slug.value.trim() || fields.title.value.trim(),
+        title: fields.title.value.trim(),
+        description: fields.description.value.trim(),
+        content: fields.content.value.trim(),
+        pubDate: fields.pubDate.value ? new Date(fields.pubDate.value).toISOString() : new Date().toISOString(),
+        author: fields.author.value.trim() || 'Admin',
+        image: imagePath || fields.image.value.trim() || '/images/blog-default.png',
+        tags: fields.tags.value.split(',').map(item => item.trim()).filter(Boolean),
+        draft: false,
+      };
+
+      const method = fields.id.value ? 'PUT' : 'POST';
+      const url = fields.id.value ? `${apiBase}${fields.id.value}/` : apiBase;
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.json();
+        showMessage(errorBody.error || 'Terjadi kesalahan saat menyimpan artikel.', true);
+        return;
+      }
+
+      await fetchPosts();
+      if (method === 'POST') {
+        resetForm();
+        showMessage('Artikel baru berhasil ditambahkan.');
+      } else {
+        showMessage('Perubahan artikel berhasil disimpan.');
+      }
+    });
+
+    resetButton.addEventListener('click', resetForm);
+
+    tableBody.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const id = button.dataset.id;
+      if (!id) return;
+      if (button.dataset.action === 'edit') {
+        loadPost(id);
+      }
+      if (button.dataset.action === 'delete') {
+        deletePost(id);
+      }
+    });
+
+    resetForm();
+    fetchPosts();
+
+    // Dropzone and upload handling
+    const dropzone = document.getElementById('image-dropzone');
+    async function handleFile(file) {
+      if (!file) return;
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      if (!allowed.includes(file.type)) {
+        showMessage('Tipe file tidak didukung. Gunakan JPG, PNG, atau WebP.', true);
+        return;
+      }
+      if (file.size > maxSize) {
+        showMessage('Ukuran file terlalu besar. Maks 5MB.', true);
+        return;
+      }
+
+      // preview local
+      const tmpUrl = URL.createObjectURL(file);
+      if (previewImg) {
+        previewImg.src = tmpUrl;
+        previewImg.classList.remove('hidden');
+      }
+
+      // upload
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      showMessage('Mengunggah gambar...');
+      let up;
+      const uploadUrl = (typeof window !== 'undefined' && window.location && window.location.origin)
+        ? `${window.location.origin}/api/upload/`
+        : '/api/upload/';
+      try {
+        up = await fetch(uploadUrl, { method: 'POST', body: fd });
+      } catch (err) {
+        console.error('[upload] Network error', err);
+        showMessage('Gagal mengunggah gambar: jaringan gagal.', true);
+        URL.revokeObjectURL(tmpUrl);
+        return;
+      }
+      if (!up.ok) {
+        let errText = `Gagal mengunggah gambar. (status ${up.status})`;
+        try {
+          const text = await up.text();
+          try {
+            const errBody = JSON.parse(text);
+            if (errBody?.error) errText = `Gagal: ${errBody.error}`;
+          } catch (e) {
+            if (text) errText = `Gagal: ${text}`;
+          }
+        } catch (e) {}
+        showMessage(errText, true);
+        URL.revokeObjectURL(tmpUrl);
+        return;
+      }
+      const upBody = await up.json();
+      const publicPath = upBody.path;
+      fields.image.value = publicPath || '';
+      if (previewImg && publicPath) {
+        previewImg.src = publicPath;
+        previewImg.classList.remove('hidden');
+      }
+      showMessage('Gambar berhasil diunggah.');
+      URL.revokeObjectURL(tmpUrl);
+    }
+
+    if (fields.imageFile) {
+      fields.imageFile.addEventListener('change', (ev) => {
+        const f = fields.imageFile.files && fields.imageFile.files[0];
+        if (!f) return;
+        handleFile(f);
+      });
+    }
+
+    if (dropzone) {
+      dropzone.addEventListener('click', () => fields.imageFile?.click());
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('ring-2','ring-sky-500'); });
+      dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('ring-2','ring-sky-500'); });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('ring-2','ring-sky-500');
+        const files = e.dataTransfer?.files;
+        if (!files || files.length === 0) return;
+        handleFile(files[0]);
+      });
+    }
+  </script>
+</BaseLayout>

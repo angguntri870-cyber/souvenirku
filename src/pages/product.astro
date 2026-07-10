@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Pricing from '../components/Pricing.astro';
+import FAQ from '../components/FAQ.astro';
+import { getAllProducts } from '../utils/product-db-mysql.ts';
+const products = await getAllProducts();
+---
+
+<BaseLayout title="Product" description="Produk souvenir kantor premium untuk kebutuhan perusahaan.">
+
+  <section class="bg-slate-50 dark:bg-[#0c0c0f] border-b border-slate-200 dark:border-slate-800 py-20 md:py-28">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-[0.25em] text-primary-600 dark:text-primary-400 mb-4">Product</p>
+      <h1 class="text-4xl md:text-5xl font-heading font-extrabold text-slate-900 dark:text-white mb-6">
+        Koleksi souvenir kantor yang siap memperkuat branding Anda.
+      </h1>
+      <p class="text-xl text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl mx-auto">
+        Pilih paket yang paling sesuai untuk tim, klien, seminar, atau acara resmi dengan desain yang elegan dan kualitas premium.
+      </p>
+    </div>
+  </section>
+
+  <Pricing products={products} />
+  <FAQ />
+</BaseLayout>

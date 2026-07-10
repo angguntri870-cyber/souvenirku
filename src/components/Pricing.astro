@@ -1,0 +1,119 @@
+---
+import Button from './Button.astro';
+import Badge from './Badge.astro';
+
+interface Product {
+  id: string;
+  title: string;
+  description: string;
+  price: string;
+  buttonText: string;
+  badge?: string;
+  features: string[];
+  image: string;
+}
+
+const { products = [] } = Astro.props as { products?: Product[] };
+
+function formatPrice(price: string) {
+  return price === 'Custom' ? 'Custom' : `Rp ${price}`;
+}
+
+---
+
+<section id="product" class="py-32 bg-slate-50 dark:bg-[#0c0c0f] border-t border-slate-200 dark:border-slate-800">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal-on-scroll">
+      <h2 class="text-4xl md:text-5xl font-heading font-extrabold text-slate-900 dark:text-white mb-6">Produk souvenir kantor yang siap dipakai</h2>
+      <p class="text-xl text-slate-600 dark:text-slate-400 mb-10">
+        Pilih koleksi yang paling sesuai untuk tim, klien, dan acara perusahaan Anda.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      {products.map((product, index) => (
+        <div class="glass-panel rounded-3xl p-8 flex flex-col reveal-on-scroll" style={`transition-delay: ${index * 100}ms;`}>
+          {product.badge ? (
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+              <Badge variant="primary" class="px-4 py-1.5 font-bold shadow-sm">{product.badge}</Badge>
+            </div>
+          ) : null}
+          <img src={product.image} alt={product.title} class="mb-6 h-48 w-full rounded-3xl object-cover" />
+          <h3 class="text-2xl font-heading font-bold text-slate-900 dark:text-white mb-2">{product.title}</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-sm mb-8">{product.description}</p>
+          <div class="mb-8">
+            <span class="text-5xl font-heading font-extrabold text-slate-900 dark:text-white">{formatPrice(product.price)}</span>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">{product.price === 'Custom' ? '' : '/pcs'}</span>
+          </div>
+          <Button variant={product.price === 'Custom' ? 'outline' : 'primary'} class="w-full mb-8">{product.buttonText}</Button>
+          <ul class="space-y-4 text-sm text-slate-600 dark:text-slate-300 flex-grow">
+            {(product.features || []).map((feature) => (
+              <li class="flex gap-3"><svg class="h-5 w-5 text-primary-500 dark:text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>{feature}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  function setupPricingToggle() {
+    const toggle = document.getElementById('pricing-toggle');
+    const thumb = document.getElementById('toggle-thumb');
+    const monthlyLabel = document.getElementById('monthly-label');
+    const annualLabel = document.getElementById('annual-label');
+    const prices = document.querySelectorAll('[data-monthly]');
+
+    let isAnnual = false;
+
+    if (toggle && thumb && monthlyLabel && annualLabel) {
+      // Clean up previous event listeners by cloning
+      const newToggle = toggle.cloneNode(true) as HTMLElement;
+      toggle.parentNode?.replaceChild(newToggle, toggle);
+
+      newToggle.addEventListener('click', () => {
+        isAnnual = !isAnnual;
+        
+        // Use a consistent way to update elements
+        if (isAnnual) {
+          newToggle.classList.remove('bg-slate-200', 'dark:bg-slate-700');
+          newToggle.classList.add('bg-primary-600');
+          
+          const thumbEl = newToggle.querySelector('#toggle-thumb') as HTMLElement | null;
+          thumbEl?.classList.remove('translate-x-0');
+          thumbEl?.classList.add('translate-x-5');
+
+          monthlyLabel.classList.remove('font-bold', 'text-slate-900', 'dark:text-white');
+          monthlyLabel.classList.add('font-medium', 'text-slate-500', 'dark:text-slate-400');
+          
+          annualLabel.classList.remove('font-medium', 'text-slate-50', 'dark:text-slate-400');
+          annualLabel.classList.add('font-bold', 'text-slate-900', 'dark:text-white');
+        } else {
+          newToggle.classList.remove('bg-primary-600');
+          newToggle.classList.add('bg-slate-200', 'dark:bg-slate-700');
+          
+          const thumbEl = newToggle.querySelector('#toggle-thumb') as HTMLElement | null;
+          thumbEl?.classList.remove('translate-x-5');
+          thumbEl?.classList.add('translate-x-0');
+
+          monthlyLabel.classList.remove('font-medium', 'text-slate-500', 'dark:text-slate-400');
+          monthlyLabel.classList.add('font-bold', 'text-slate-900', 'dark:text-white');
+          
+          annualLabel.classList.remove('font-bold', 'text-slate-900', 'dark:text-white');
+          annualLabel.classList.add('font-medium', 'text-slate-500', 'dark:text-slate-400');
+        }
+
+        prices.forEach(priceEl => {
+          const value = isAnnual ? priceEl.getAttribute('data-annual') : priceEl.getAttribute('data-monthly');
+          if (value) priceEl.textContent = value;
+        });
+      });
+    }
+  }
+
+  // Initial load
+  setupPricingToggle();
+  // View transitions
+  document.addEventListener('astro:page-load', setupPricingToggle);
+</script>
