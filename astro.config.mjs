@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { passthroughImageService } from 'astro/config';
 
 import mdx from '@astrojs/mdx';
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
@@ -24,5 +25,5 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [mdx()]
+  integrations: [mdx(), vercel()]
 });
