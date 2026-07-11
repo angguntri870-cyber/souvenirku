@@ -8,7 +8,7 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://zenix.farrosfr.com',
+  site: 'https://souvenirku-oji6.vercel.app',
   base: '/',
   trailingSlash: 'always',
 
