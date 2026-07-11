@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { getAllPosts } from '../utils/blog-db.ts';
+import { getAllPosts } from '../utils/blog-db-supabase.ts';
 import { SITE_URL } from '../config';
 
 type SitemapEntry = {

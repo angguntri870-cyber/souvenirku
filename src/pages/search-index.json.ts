@@ -1,4 +1,4 @@
-import { getAllPosts } from '../utils/blog-db.ts';
+import { getAllPosts } from '../utils/blog-db-supabase.ts';
 import { getCollection } from 'astro:content';
 
 export async function GET() {

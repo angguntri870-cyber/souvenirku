@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { normalizeProductId } from '../../../utils/product-db.ts';
+import { normalizeProductId } from '../../../utils/product-db-supabase.ts';
 import { getPostById, updatePost, deletePost, parseTags } from '../../../utils/blog-db-supabase.ts';
 
 export const prerender = false;
