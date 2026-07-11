@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getProductById, updateProduct, deleteProduct, normalizeProductId, parseProductFeatures } from '../../../utils/product-db-json.ts';
+import { getProductById, updateProduct, deleteProduct, normalizeProductId, parseProductFeatures } from '../../../utils/product-db-supabase.ts';
 
 const headers = { 'Content-Type': 'application/json; charset=utf-8' };
 

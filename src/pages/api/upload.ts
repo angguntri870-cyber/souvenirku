@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
-import fs from 'fs';
-import path from 'path';
+import { supabase } from '../../utils/supabase.ts';
 
 const headers = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -15,38 +14,45 @@ export const GET: APIRoute = () => {
 export const POST: APIRoute = async ({ request }) => {
   try {
     const form = await request.formData();
+    // 'file' is the field name from FormData (type: File)
     const file = form.get('file');
 
-    if (!file) {
+    if (!file || !(file instanceof File)) {
       console.error('[upload] No file in formData');
       return new Response(JSON.stringify({ error: 'No file uploaded' }), { status: 400, headers });
     }
 
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const fileSize = (file.size !== undefined) ? file.size : null;
-    if (fileSize && fileSize > maxSize) {
-      console.error('[upload] File too large:', fileSize);
+    if (file.size > maxSize) {
+      console.error('[upload] File too large:', file.size);
       return new Response(JSON.stringify({ error: 'File too large (max 5MB)' }), { status: 400, headers });
     }
 
     const filename = file.name || `upload-${Date.now()}`;
     const safeName = filename.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-    const outDir = path.join(process.cwd(), 'public', 'images');
-    if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
+    const storagePath = `${Date.now()}-${safeName}`;
 
-    const outPath = path.join(outDir, `${Date.now()}-${safeName}`);
+    // Upload to Supabase Storage Bucket named 'uploads'
+    const { data, error } = await supabase.storage
+      .from('uploads')
+      .upload(storagePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
 
-    try {
-      const arrayBuffer = await file.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      await fs.promises.writeFile(outPath, buffer);
-    } catch (err: any) {
-      console.error('[upload] Failed to write file:', err);
-      return new Response(JSON.stringify({ error: 'Failed to save uploaded file' }), { status: 500, headers });
+    if (error) {
+      console.error('[upload] Failed to upload file to Supabase:', error);
+      return new Response(JSON.stringify({ error: `Upload failed: ${error.message}` }), { status: 500, headers });
     }
 
-    const publicPath = `/images/${path.basename(outPath)}`;
-    console.log('[upload] Saved', publicPath);
+    // Get public URL
+    const { data: publicUrlData } = supabase.storage
+      .from('uploads')
+      .getPublicUrl(storagePath);
+
+    const publicPath = publicUrlData.publicUrl;
+    console.log('[upload] Saved to Supabase:', publicPath);
+    
     return new Response(JSON.stringify({ path: publicPath }), { status: 200, headers });
   } catch (err: any) {
     console.error('[upload] Unexpected error:', err);

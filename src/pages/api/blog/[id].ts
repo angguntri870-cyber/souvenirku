@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { normalizeProductId } from '../../../utils/product-db.ts';
-import { getPostById, updatePost, deletePost } from '../../../utils/blog-db.ts';
+import { getPostById, updatePost, deletePost, parseTags } from '../../../utils/blog-db-supabase.ts';
 
 export const prerender = false;
 
@@ -8,18 +8,7 @@ const headers = {
   'Content-Type': 'application/json; charset=utf-8',
 };
 
-function parseTags(value: unknown) {
-  if (Array.isArray(value)) {
-    return value.map((tag) => String(tag).trim()).filter(Boolean);
-  }
-  if (typeof value === 'string') {
-    return value
-      .split(',')
-      .map((tag) => tag.trim())
-      .filter(Boolean);
-  }
-  return [];
-}
+
 
 function parseDraft(value: unknown) {
   return value === true || value === 'true' || value === '1';

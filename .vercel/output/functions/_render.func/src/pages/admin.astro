@@ -119,7 +119,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </section>
 
   <script type="module">
-    const apiBase = '/api/products';
+    const apiBase = '/api/products/';
     const productForm = document.getElementById('product-form');
     const formMessage = document.getElementById('form-message');
     const tableBody = document.getElementById('product-table-body');
@@ -199,7 +199,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
 
     async function loadProduct(id) {
-      const response = await fetch(`${apiBase}/${id}`);
+      const response = await fetch(`${apiBase}${id}/`);
       if (!response.ok) {
         showMessage('Gagal memuat produk untuk diedit.', true);
         return;
@@ -218,7 +218,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     async function deleteProduct(id) {
       if (!confirm('Hapus produk ini?')) return;
-      const response = await fetch(`${apiBase}/${id}`, { method: 'DELETE' });
+      const response = await fetch(`${apiBase}${id}/`, { method: 'DELETE' });
       if (!response.ok) {
         showMessage('Gagal menghapus produk.', true);
         return;
@@ -243,7 +243,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       };
 
       const method = fields.id.value ? 'PUT' : 'POST';
-      const url = fields.id.value ? `${apiBase}/${fields.id.value}` : apiBase;
+      const url = fields.id.value ? `${apiBase}${fields.id.value}/` : apiBase;
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
