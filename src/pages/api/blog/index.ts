@@ -1,12 +1,29 @@
 import type { APIRoute } from 'astro';
 import { normalizeProductId } from '../../../utils/product-db.ts';
-import { getAllPosts, createPost } from '../../../utils/blog-db-mysql.ts';
+import { getAllPosts, createPost } from '../../../utils/blog-db.ts';
 
 export const prerender = false;
 
 const headers = {
   'Content-Type': 'application/json; charset=utf-8',
 };
+
+function parseTags(value: unknown) {
+  if (Array.isArray(value)) {
+    return value.map((tag) => String(tag).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function parseDraft(value: unknown) {
+  return value === true || value === 'true' || value === '1';
+}
 
 export const GET: APIRoute = async () => {
   const posts = await getAllPosts();
@@ -41,8 +58,8 @@ export const POST: APIRoute = async ({ request }) => {
     pubDate: body.pubDate ? new Date(body.pubDate) : new Date(),
     author: String(body.author || 'Admin'),
     image: String(body.image || '/images/blog-default.png'),
-    tags: Array.isArray(body.tags) ? body.tags : String(body.tags || '').split(',').map((item: string) => item.trim()).filter(Boolean),
-    draft: Boolean(body.draft),
+    tags: parseTags(body.tags),
+    draft: parseDraft(body.draft),
   });
 
   return new Response(JSON.stringify(newPost), { status: 201, headers });

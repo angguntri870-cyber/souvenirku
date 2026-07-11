@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Features from '../components/Features.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Pricing from '../components/Pricing.astro';
+import FAQ from '../components/FAQ.astro';
+import { resolvePath } from '../utils/navigation';
+---
+
+<BaseLayout title="Souvenir Kantor" description="Souvenir kantor premium untuk branding perusahaan, hadiah karyawan, dan acara bisnis.">
+  <Hero />
+  <Features />
+  <Testimonials />
+  <Pricing />
+  <FAQ />
+</BaseLayout>

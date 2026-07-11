@@ -5,6 +5,8 @@ import { resolvePath } from '../../utils/navigation';
 import { getPostById, getAllPosts } from '../../utils/blog-db.ts';
 import MarkdownIt from 'markdown-it';
 
+export const prerender = true;
+
 export async function getStaticPaths() {
   const posts = await getAllPosts();
   return posts
@@ -20,7 +22,7 @@ if (!post) {
 }
 
 const markdown = new MarkdownIt({ html: true });
-const contentHtml = markdown.render(post.content);
+const contentHtml = markdown.render(post.content ?? '');
 
 const authorName = post.author || 'Zenix Author';
 const authorInitials = authorName

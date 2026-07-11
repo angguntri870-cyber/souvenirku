@@ -6,7 +6,11 @@
     "price": "25000",
     "buttonText": "Pesan Sekarang",
     "badge": "",
-    "features": ["Notebook custom", "Tumbler branded", "Paket kemasan sederhana"],
+    "features": [
+      "Notebook custom",
+      "Tumbler branded",
+      "Paket kemasan sederhana"
+    ],
     "image": "/images/paket-welcome2.webp"
   },
   {
@@ -16,7 +20,12 @@
     "price": "75000",
     "buttonText": "Pesan Premium",
     "badge": "Paling Laris",
-    "features": ["Tas kantor premium", "Box eksklusif", "Logo custom penuh", "Pengiriman cepat"],
+    "features": [
+      "Tas kantor premium",
+      "Box eksklusif",
+      "Logo custom penuh",
+      "Pengiriman cepat"
+    ],
     "image": "/images/paket-welcome2.webp"
   },
   {
@@ -26,7 +35,11 @@
     "price": "Custom",
     "buttonText": "Hubungi Kami",
     "badge": "",
-    "features": ["Pesanan bulk", "Rekomendasi desain khusus", "Konsultasi kebutuhan acara"],
+    "features": [
+      "Pesanan bulk",
+      "Rekomendasi desain khusus",
+      "Konsultasi kebutuhan acara"
+    ],
     "image": "/images/paket-welcome2.webp"
   }
 ]
